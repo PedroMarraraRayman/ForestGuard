@@ -1,0 +1,116 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Guarda Florestal – Torre 11 · Willow Creek, WA</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="stylesheet" href="style.css"></head><body>
+<canvas id="c"></canvas><div id="vig" class="h"></div><canvas id="comp" class="h" width="400" height="36"></canvas>
+<div id="info" class="h"></div><div id="prompt" class="h"></div><div id="toast" class="h"></div>
+<div id="ammo" class="h"></div><div id="cross" class="h"></div><div id="scope" class="h"></div>
+<div id="menu"><div>
+<h1>🌲 Guarda Florestal — Torre 11</h1>
+<div>Você mora em Willow Creek, Washington, fora da floresta. Pegue a picape, siga a estrada até a entrada de madeira (a cancela abre sozinha) e vá até a Torre 11. Sua missão: vigiar a floresta da torre, achar fumaça e reportar pelo rádio. Um urso ronda a mata a oeste.</div>
+<div class="g"><span><b>WASD</b> andar · <b>Shift</b> correr · <b>Espaço</b> pular</span><span><b>Mouse</b> olhar · <b>Botão dir.</b> luneta/binóculo</span>
+<span><b>E</b> escalar escada / entrar-sair do carro</span><span><b>F</b> pegar a arma (rifle na torre)</span>
+<span><b>Clique</b> atirar · <b>R</b> recarregar</span><span><b>T</b> rádio: reportar fumaça mirada</span>
+<span>Carro: <b>W/S</b> <b>A/D</b> <b>Espaço</b> freio · <b>L</b> faróis · <b>C</b> câmera</span><span><b>1–6</b> clima · <b>[ ]</b> hora · <b>Esc</b> menu</span><span><b>P</b> celular · <b>7</b> GPS · <b>8</b> sensor · <b>Backspace</b> voltar</span><span><b>E</b> multar/desmontar acampamento ilegal</span>
+<span>Sem captura de mouse? <b>Setas</b> olham, <b>Enter</b> atira</span><span><b>B</b> binóculos na estação da torre · <b>E</b> limpar detritos/ler placas</span>
+<span><b>E</b> PC, lanterna e aparelho climático · <b>G</b> largar itens carregados</span><span><b>L</b> lanterna na mão esquerda · <b>E</b> dormir na cama após registrar o turno</span></div>
+<div><b>Clima:</b> <span id="wb"></span></div>
+<div style="margin:8px 0"><b>Hora:</b> <input id="hr" type="range" min="0" max="24" step=".1" value="17.6" style="width:260px;vertical-align:middle"> <span id="hrv"></span></div>
+<button id="go">▶ Entrar em serviço</button></div></div>
+<div id="pcPanel">
+  <div class="pcFrame">
+    <div class="pcTop"><h2>🖥️ Terminal da Torre — Relatório de Turno</h2><button class="closePc" id="pcClose">✕</button></div>
+    <div class="pcStatus">O terminal cruza automaticamente os dados do ambiente com os registros da patrulha.</div>
+    <div class="readout">
+      <div class="card"><b>Clima identificado</b><input id="pcWeather" readonly></div>
+      <div class="card"><b>Velocidade do vento</b><input id="pcWind" readonly></div>
+      <div class="card"><b>Incêndios prevenidos</b><input id="pcFires" readonly></div>
+      <div class="card"><b>Acampamentos ilegais prevenidos</b><input id="pcCamps" readonly></div>
+    </div>
+    <div class="card"><b>Observações do guarda</b><textarea id="pcNotes" placeholder="Digite aqui as observações do turno..."></textarea></div>
+    <div class="pcHint">Os quatro campos acima são lidos pelo sistema. Digite as observações e registre o turno antes de dormir.</div>
+    <button id="pcSubmit" style="background:#2f7652;font-size:15px;padding:10px 18px">✓ Registrar dados do turno</button>
+  </div>
+</div>
+<div id="tape" data-station="country" role="dialog" aria-modal="true" aria-label="Rádio da picape">
+  <div class="radioTop"><div class="radioBrand"><span class="radioBrandIcon">◉</span><div><strong>WILLOW CREEK</strong><small>RÁDIO DE BORDO · SERVIÇO FLORESTAL</small></div></div><button id="tapeX" aria-label="Fechar rádio" title="Fechar (M ou Esc)">✕</button></div>
+  <div class="radioDisplay">
+    <div class="radioDisplayMeta"><span id="radioBand">FM · MÚSICA</span><span class="radioLoopBadge">↻ LOOP AUTOMÁTICO</span></div>
+    <div class="radioFrequency" id="radioFreq">88.5 <small>FM</small></div>
+    <h2 id="radioTitle">Willow Creek Country</h2>
+    <p id="radioSubtitle">Clássicos country para acompanhar sua patrulha.</p>
+    <canvas id="tapeVu" width="620" height="46" aria-label="Visualizador de áudio"></canvas>
+    <div class="radioSignal"><span class="signalDot"></span><span id="radioStatus">Aguardando sintonia…</span><span id="radioPlayState">PRONTO</span></div>
+  </div>
+  <div class="radioStations" aria-label="Estações disponíveis">
+    <button type="button" id="stationCountry" class="radioStation selected" aria-pressed="true"><span class="stationIcon">♫</span><span><small>FM 88.5</small><strong>COUNTRY ROAD</strong><em>Música · Estrada</em></span><span class="stationCheck">●</span></button>
+    <button type="button" id="stationNews" class="radioStation" aria-pressed="false"><span class="stationIcon">▤</span><span><small>AM 750</small><strong>JORNAL DA FLORESTA</strong><em>Notícias · Willow Creek</em></span><span class="stationCheck">●</span></button>
+  </div>
+  <section id="radioNewsPaper" class="radioNewsPaper" aria-hidden="true">
+    <div class="newsMasthead"><div><small>WILLOW CREEK · TRANSMISSÃO LOCAL</small><strong>O BOLETIM DA FLORESTA</strong></div><span>AO VIVO</span></div>
+    <div class="newsHeadlines"><article><small>METEOROLOGIA</small><strong id="newsWeather">Condições do tempo</strong><p id="newsWind">Ventos e visibilidade da região.</p></article><article><small>RONDA FLORESTAL</small><strong id="newsFire">Monitoramento da mata</strong><p id="newsPatrol">Acompanhe os avisos da base regional.</p></article></div>
+    <div class="newsTicker"><span>ÚLTIMA HORA</span><p id="newsTickerText">Mantenha atenção à estrada e a sinais de fumaça.</p></div>
+  </section>
+  <div class="radioTimeline"><div class="radioTimeLabels"><span id="radioCurrentTime">0:00</span><span>POSIÇÃO DA TRANSMISSÃO</span><span id="radioDuration">0:00</span></div><input id="radioSeek" type="range" min="0" max="1000" step="1" value="0" aria-label="Avançar ou retroceder a música"></div>
+  <div class="radioMainControls"><button type="button" id="tapeStop" class="radioSecondary" title="Voltar para o início">↺ <span>REINICIAR</span></button><button type="button" id="tapePlay" class="radioPlay" aria-label="Pausar ou reproduzir">Ⅱ <span>PAUSAR</span></button><label class="radioVolume"><span>🔊 VOLUME DO RÁDIO <b id="radioVolValue">78%</b></span><input id="tapeVol" type="range" min="0" max="100" step="1" value="78" aria-label="Volume do rádio"></label></div>
+  <div class="radioFineControls"><label><span>🌲 AMBIENTE <b id="ambientVolValue">45%</b></span><input id="ambientVol" type="range" min="0" max="100" step="1" value="45" aria-label="Volume dos pássaros e do vento"></label><label><span>⏩ VELOCIDADE</span><select id="radioSpeed" aria-label="Velocidade de reprodução"><option value="0.75">0,75×</option><option value="1" selected>1× normal</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option></select></label><div class="radioRepeat"><span>↻</span><div><strong>REPETIÇÃO LIGADA</strong><small>A estação recomeça ao terminar.</small></div></div></div>
+  <div class="radioFoot"><span>Os sons da floresta tocam em segundo plano.</span><span><kbd>M</kbd> / <kbd>Esc</kbd> fechar</span></div>
+</div><div id="tapeHud"></div>
+<div id="radioBox"><b>📻 CHEFE ALMEIDA · BASE REGIONAL</b><p id="radioTx"></p><small>E / Enter — pular</small></div><div id="rotMsg">↻ Gire o aparelho para o modo paisagem</div>
+<div id="sleepFade"></div>
+<div id="mobileControls" aria-hidden="true" style="display:none">
+  <div id="mobileTop">
+    <button data-mkey="Escape" title="Menu">☰</button>
+    <button data-mkey="KeyP" title="Celular">📱</button>
+    <button id="mGps" title="GPS">📍</button>
+    <button data-mkey="KeyL" title="Lanterna/Faróis">🔦</button>
+    <button id="mobileMoreBtn" title="Mais controles">⚙</button>
+  </div>
+  <div id="mobileStatus"></div>
+  <div id="mobileActions">
+    <button id="mAct" data-mkey="KeyE">✋ AGIR</button>
+    <div class="row">
+      <button data-mkey="KeyF" class="noTruck">🧤<small>PEGAR</small></button>
+      <button data-mkey="KeyG" class="noTruck">⬇️<small>LARGAR</small></button>
+      <button data-mkey="KeyB" class="noTruck">🔭<small>BINÓC.</small></button>
+      <button data-mkey="KeyT">📻<small>RÁDIO</small></button>
+      <button data-mkey="KeyQ" class="onlyTower">🪟<small>JANELA</small></button>
+      <button data-mkey="KeyC" class="onlyTruck">📷<small>CÂMERA</small></button>
+      <button data-mkey="KeyM" class="onlyTruck">📼<small>FITA</small></button>
+    </div>
+    <div class="row">
+      <button data-mkey="KeyR" class="onlyGun">🔄<small>RECARR.</small></button>
+      <button id="mAim" class="onlyGun">🎯<small>MIRAR</small></button>
+      <button id="mobileSprint" class="noTruck">🏃<small>CORRER</small></button>
+      <button data-mkey="Space" id="mJump">⤒<small>PULAR</small></button>
+      <button data-mkey="Enter" id="mFire" class="onlyGun">🔫</button>
+    </div>
+  </div>
+  <div id="mobileLeft"><div class="mobileStickKnob"></div></div>
+  <div id="mobileRight"><div class="mobileRightKnob"></div></div>
+  <div id="mobileMore">
+    <div class="mobileTitle">Clima</div>
+    <div class="mobileRow">
+      <button data-weather="0">1 ☀</button><button data-weather="1">2 ☁</button><button data-weather="2">3 🌧</button><button data-weather="3">4 ⛈</button>
+    </div>
+    <div class="mobileRow">
+      <button data-weather="4">5 🌫</button><button data-weather="5">6 ❄</button><button data-mkey="BracketLeft">H −</button><button data-mkey="BracketRight">H +</button>
+    </div>
+    <div class="mobileTitle">Celular / navegação</div>
+    <div class="mobileRow">
+      <button data-mkey="Digit7">GPS 7</button><button data-mkey="Digit8">SENSOR 8</button><button data-mkey="Backspace">VOLTAR</button><button data-mkey="Escape">MENU</button>
+    </div>
+    <div class="mobileTitle">Ações extras</div>
+    <div class="mobileRow">
+      <button data-mkey="KeyL">LANTERNA</button><button data-mkey="KeyG">LARGAR</button><button data-mkey="KeyR">RECAR.</button><button data-mkey="KeyT">RÁDIO</button><button data-mkey="KeyM">FITA</button><button data-mkey="KeyQ">JANELA</button>
+    </div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<script src="script.js"></script></body></html>
