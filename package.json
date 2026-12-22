@@ -1,0 +1,11 @@
+{
+  "name": "forest-guard-simulator",
+  "main": "index.html",
+  "window": {
+    "title": "Forest Guard Simulator",
+    "width": 1280,
+    "height": 720,
+    "fullscreen": true,
+    "frame": true
+  }
+}
