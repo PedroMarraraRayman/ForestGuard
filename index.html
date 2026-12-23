@@ -1266,6 +1266,8 @@ body.timeopen #prompt{display:none!important}
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/libs/fflate.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/FBXLoader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
@@ -2307,7 +2309,7 @@ function keyP(c) {
   if (c == 'KeyH') { S.timeOpen ? closeTime(true) : openTime(); return }
   if (c == 'Digit8' && !PH.on) toggleMeterHUD();
   phoneKey(c); if (S.radio && (c == 'KeyE' || c == 'Enter' || c == 'Space')) { S.radioSkip(); return } if (c == 'KeyM') TP.cycle(); if (c == 'KeyQ' && (S.mode == 'tower' || S.mode == 'tower12')) toggleTowerWindow(); if (/^Digit[1-6]$/.test(c)) setWeather(+c[5] - 1); if (c == 'BracketLeft') hour = (hour + 23) % 24; if (c == 'BracketRight') hour = (hour + 1) % 24;
-  if (c == 'KeyE') { if (S.mode == 'tower') { if (!towerE()) rangerInteraction() } else if (!gearInteract() && !rangerInteraction()) interact() } if (c == 'KeyB') toggleBinoc();
+  if (c == 'KeyE') { if (manInteract()) { } else if (S.mode == 'tower') { if (!towerE()) rangerInteraction() } else if (!gearInteract() && !rangerInteraction()) interact() } if (c == 'KeyB') toggleBinoc();
   if (c == 'KeyF') pickGun();
   if (c == 'KeyR' && S.hasGun && S.rl <= 0 && S.mag < 5 && S.res > 0) { S.rl = 2; burst('highpass', 2500, .05, .4); setTimeout(() => burst('highpass', 2500, .05, .4), 900) } if (c == 'KeyT') report(); if (c == 'KeyL') { if (S.mode == 'truck') { tr.L ^= 1; blip(600, .05, 'square', .05) } else if (S.hasFlashlight) { S.flashlightOn = !S.flashlightOn; blip(S.flashlightOn ? 900 : 450, .05, 'square', .04); toast(S.flashlightOn ? '🔦 Lanterna ligada.' : '🔦 Lanterna desligada.', 1200) } } if (c == 'KeyC') tr.cock ^= 1;
   if (c == 'KeyG') dropHeldItems(); if (c == 'Enter' && fb) fireGun()
@@ -2439,7 +2441,7 @@ function player(dt) {
     if (d && Math.floor(oldCt * 22 / .55) != Math.floor(S.ct * 22 / .55)) blip(320 + Math.random() * 60, .05, 'square', .04);
     if (d < 0 && S.ct <= 0) ladOff(0); else if (d > 0 && S.ct >= 1) ladOff(1);
   }
-  if (S.mode == 'truck') pr = 'E — sair da picape'; $('prompt').style.display = pr ? 'block' : 'none'; $('prompt').textContent = pr;
+  if (S.mode == 'truck') pr = 'E — sair da picape'; if (manCanHelp()) pr = 'E — ajudar a levantar'; $('prompt').style.display = pr ? 'block' : 'none'; $('prompt').textContent = pr;
   const sw = S.zoom * .0015;
   if (S.mode == 'truck') {
     const q = new T.Quaternion(), e = new T.Euler(S.pitch * (tr.cock ? 1 : 0), S.ly, 0, 'YXZ');
@@ -2645,17 +2647,17 @@ function gpsT12(g, w2, cx, cy, R0) {
   g.save(); g.translate(q[0], q[1]); g.fillStyle = '#37c8ff'; g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(0, -7); g.lineTo(6, 0); g.lineTo(0, 7); g.lineTo(-6, 0); g.closePath(); g.fill(); g.stroke();
   g.fillStyle = '#fff'; g.font = 'bold 9px system-ui'; g.textAlign = 'center'; g.fillText('T12', 0, edge ? -10 : 17); g.restore()
 }
-const ASSET_DIR = 'modelos/', GLB = { guard: ['guard1.glb'] };
-const FILES = {}, WAIT = {}, roleOf = n => { n = n.toLowerCase(); return /tow|torr/.test(n) ? 'tower' : /guard/.test(n) ? 'guard' : null }; let pickEl = null;
+const ASSET_DIR = 'modelos/', GLB = { guard: ['guard1.glb'], man: ['ManFall.glb', 'ManFall.fbx'] };
+const FILES = {}, WAIT = {}, roleOf = n => { n = n.toLowerCase(); return /tow|torr/.test(n) ? 'tower' : /guard/.test(n) ? 'guard' : /manfall/.test(n) ? 'man' : null }; let pickEl = null;
 function ui(msg, pick) {
   if (!pickEl) { pickEl = document.createElement('div'); pickEl.style.cssText = 'position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:60;background:#000d;color:#eee;border:1px solid #567;border-radius:10px;padding:8px 12px;font:12px system-ui;max-width:92vw;text-align:center'; document.body.appendChild(pickEl) }
-  pickEl.innerHTML = msg + (pick ? '<br><input type="file" id="glbPick" accept=".glb" multiple style="margin-top:6px">' : ''); pickEl.style.display = msg ? 'block' : 'none';
-  const i = pickEl.querySelector('#glbPick'); if (i) i.onchange = async () => { for (const f of i.files) { const r = roleOf(f.name); if (!r) continue; FILES[r] = f; if (WAIT[r]) { const w = WAIT[r]; delete WAIT[r]; w(await f.arrayBuffer()) } } }
+  pickEl.innerHTML = msg + (pick ? '<br><input type="file" id="glbPick" accept=".glb,.fbx" multiple style="margin-top:6px">' : ''); pickEl.style.display = msg ? 'block' : 'none';
+  const i = pickEl.querySelector('#glbPick'); if (i) i.onchange = async () => { for (const f of i.files) { const r = roleOf(f.name); if (!r) continue; FILES[r] = f; if (WAIT[r]) { const w = WAIT[r]; delete WAIT[r]; const b = await f.arrayBuffer(); b.fileName = f.name; w(b) } } }
 }
 async function getBuf(role) {
-  if (FILES[role]) return FILES[role].arrayBuffer();
-  for (const n of GLB[role]) { try { const r = await fetch(ASSET_DIR + n); if (r.ok) return await r.arrayBuffer() } catch (e) { } }
-  if (!(pickEl && pickEl.querySelector('#glbPick'))) ui('Não consegui ler os .glb automaticamente (abrir com duplo clique bloqueia isso). Selecione o arquivo <b>guard1.glb</b>.', true);
+  if (FILES[role]) { const b = await FILES[role].arrayBuffer(); b.fileName = FILES[role].name; return b }
+  for (const n of GLB[role]) { try { const r = await fetch(ASSET_DIR + n); if (r.ok) { const b = await r.arrayBuffer(); b.fileName = n; return b } } catch (e) { } }
+  if (!(pickEl && pickEl.querySelector('#glbPick'))) ui('Não consegui ler os .glb automaticamente (abrir com duplo clique bloqueia isso). Selecione <b>' + GLB[role].join('</b> ou <b>') + '</b>.', true);
   return new Promise(res => { WAIT[role] = res })
 }
 const gltfL = new T.GLTFLoader(), loadGLB = async role => { const b = await getBuf(role); return new Promise((ok, no) => gltfL.parse(b, '', ok, no)) };
@@ -2980,6 +2982,62 @@ function gateU(dt) {
   const tg = want * 1.35, da = tg - g.a; g.a += Math.sign(da) * Math.min(Math.abs(da), dt * 1.6); g.arm.rotation.x = -g.a
 }
 
+// ═══════════ CIVIL DE TESTE: cai, fica no chão e levanta (animação ao contrário) ═══════════
+const MAN = { x: HX - 4, z: 46.5, state: 'off', t: 0, wait: 0, dur: 0, ok: false };
+const _mv = new T.Vector3();
+function manBounds() {
+  MAN.holder.updateMatrixWorld(true); let lo = 1e9, hi = -1e9;
+  for (const b of MAN.bones) { const y = b.getWorldPosition(_mv).y; lo = Math.min(lo, y); hi = Math.max(hi, y) }
+  if (!MAN.bones.length) { const bb = new T.Box3().setFromObject(MAN.root); lo = bb.min.y; hi = bb.max.y }
+  return { lo, hi }
+}
+function manPose(t) {
+  MAN.t = Math.max(0, Math.min(MAN.dur, t)); MAN.action.time = Math.min(MAN.t, MAN.dur - .001); MAN.mixer.update(0);
+  const k = MAN.t / MAN.dur; MAN.root.position.y = MAN.y0 + (MAN.y1 - MAN.y0) * k * k; // corrige a altura para não flutuar nem afundar
+}
+async function setupMan() {
+  const buf = await getBuf('man'), isFbx = /\.fbx$/i.test(buf.fileName || '');
+  let root, clips;
+  if (isFbx) { root = new T.FBXLoader().parse(buf, ASSET_DIR); clips = root.animations }
+  else { const g = await new Promise((ok, no) => gltfL.parse(buf, '', ok, no)); root = g.scene; clips = g.animations }
+  if (!clips || !clips.length) throw new Error('o arquivo não tem animação');
+  pbr(root, { rough: .85 });
+  root.traverse(o => { if (o.isSkinnedMesh) for (const m of [].concat(o.material)) { m.skinning = true; m.needsUpdate = true } });
+  const clip = clips.reduce((a, b) => b.duration > a.duration ? b : a);
+  const holder = new T.Group(); holder.add(root);
+  holder.position.set(MAN.x, H(MAN.x, MAN.z), MAN.z); scene.add(holder);
+  Object.assign(MAN, { root, holder, dur: clip.duration, mixer: new T.AnimationMixer(root), bones: [] });
+  root.traverse(o => { if (o.isBone) MAN.bones.push(o) });
+  MAN.hips = MAN.bones.find(b => /hips|pelvis/i.test(b.name)) || MAN.bones[0] || null;
+  MAN.action = MAN.mixer.clipAction(clip); MAN.action.play();
+  // escala automática (~1,75 m), medida no primeiro quadro (em pé)
+  MAN.y0 = MAN.y1 = 0; manPose(0);
+  let b = manBounds(); root.scale.multiplyScalar(1.7 / Math.max(.001, b.hi - b.lo));
+  const gy = holder.position.y;
+  b = manBounds(); const y0 = gy - b.lo + .03;
+  manPose(MAN.dur); b = manBounds(); const y1 = gy - b.lo + .09;
+  MAN.y0 = y0; MAN.y1 = y1; manPose(0);
+  MAN.state = 'wait'; MAN.ok = true;
+}
+function manDist() {
+  if (!MAN.ok) return 1e9;
+  if (MAN.hips) MAN.hips.getWorldPosition(_mv); else _mv.copy(MAN.holder.position);
+  return Math.hypot(S.pos.x - _mv.x, S.pos.z - _mv.z)
+}
+const manCanHelp = () => S.mode == 'foot' && MAN.state == 'down' && manDist() < 2.5;
+function manInteract() {
+  if (!manCanHelp()) return false;
+  MAN.state = 'rise'; blip(600, .1, 'sine', .07); toast('🤝 Você está ajudando o homem a se levantar…', 2500); return true
+}
+function manUpd(dt) {
+  if (!MAN.ok || !playing) return;
+  const d = manDist();
+  if (MAN.state == 'wait') { if (d < 25 && (MAN.wait += dt) > 1.2) { MAN.state = 'fall'; toast('⚠ Um homem caiu na frente da casa!', 3000) } }
+  else if (MAN.state == 'fall') { manPose(MAN.t + dt); if (MAN.t >= MAN.dur) MAN.state = 'down' }
+  else if (MAN.state == 'rise') { manPose(MAN.t - dt); if (MAN.t <= 0) { MAN.state = 'up'; toast('🙂 “Obrigado, guarda!”', 3000) } }
+  else if (MAN.state == 'up' && d > 30) { MAN.state = 'wait'; MAN.wait = 0 } // para testar de novo: afaste-se e volte
+}
+
 (async () => {
   try {
     ui('Carregando guarda…');
@@ -2990,6 +3048,8 @@ function gateU(dt) {
     console.error('Falha ao carregar GLB:', e); warmUp();
     ui('Falha ao carregar o Guarda 1: ' + (e && e.message || e) + ' — a Torre 12 agora usa a mesma torre do jogador.');
   }
+  try { await setupMan(); if (pickEl && pickEl.querySelector('#glbPick')) ui('') }
+  catch (e) { console.error('ManFall:', e); ui('Falha ao carregar o ManFall: ' + (e && e.message || e)) }
 })();
 // pós-processamento: bloom suave; render em sRGB p/ manter ACES/gamma atuais
 var comp = null, bloomP = null, gradeU = null;
@@ -3034,7 +3094,7 @@ function mobSync() {
 }
 function assetsUpd(dt) {
   try {
-    houseUpd(dt); gateU(dt); if (IS_MOBILE) { assetsUpd._mobSyncT = (assetsUpd._mobSyncT || 0) - dt; if (assetsUpd._mobSyncT <= 0) { assetsUpd._mobSyncT = .09; mobSync() } }
+    houseUpd(dt); manUpd(dt); gateU(dt); if (IS_MOBILE) { assetsUpd._mobSyncT = (assetsUpd._mobSyncT || 0) - dt; if (assetsUpd._mobSyncT <= 0) { assetsUpd._mobSyncT = .09; mobSync() } }
     const k = .25 + .9 * dayF; for (const [m, b] of envMats) m.envMapIntensity = b * k;
     if (AS.mixer) AS.mixer.update(dt);
     if (AS.guard) { const dx = S.pos.x - AS.guard.position.x, dz = S.pos.z - AS.guard.position.z, d = Math.hypot(dx, dz), tgt = d < 90 ? Math.atan2(dx, dz) : AS.yawG; let da = tgt - AS.guard.rotation.y; da = Math.atan2(Math.sin(da), Math.cos(da)); AS.guard.rotation.y += da * Math.min(1, dt * 1.5); AS.guard.position.y = AS.guard.userData.base }
