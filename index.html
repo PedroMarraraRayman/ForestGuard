@@ -1151,6 +1151,11 @@ body.timeopen #prompt{display:none!important}
 <p>Modelo 3D de <b>Q.SARDOR</b>, redimensionado e posicionado para este jogo.</p>
 <p>"Security Guard – Rigged 3D Model" (<a href="https://skfb.ly/pvACL" target="_blank" rel="noopener noreferrer">https://skfb.ly/pvACL</a>) by Q.SARDOR is licensed under Creative Commons Attribution (<a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">http://creativecommons.org/licenses/by/4.0/</a>).</p>
 <p><a href="https://sketchfab.com/3d-models/security-guard-rigged-3d-model-1e3307732bbf4453b30f021bfec5bcaf" target="_blank" rel="noopener noreferrer">Página do modelo no Sketchfab</a></p>
+<p class="crRole">Civil resgatado</p>
+<p class="crName">Man</p>
+<p>Modelo 3D de <b>Mcyborg</b>, animado, redimensionado e posicionado para este jogo.</p>
+<p>"Man" (<a href="https://skfb.ly/oyDH8" target="_blank" rel="noopener noreferrer">https://skfb.ly/oyDH8</a>) by Mcyborg is licensed under Creative Commons Attribution (<a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">http://creativecommons.org/licenses/by/4.0/</a>).</p>
+<p><a href="https://sketchfab.com/3d-models/man-d91475da67924946b3b454daa17639a3" target="_blank" rel="noopener noreferrer">Página do modelo no Sketchfab</a></p>
 <form method="dialog"><button>Fechar</button></form></dialog>
 <style>
 #credits{width:min(520px,88vw);max-height:85vh;box-sizing:border-box;background:#f3efe2;color:#17302d;border:3px solid #5a3d24;border-radius:12px;padding:0 20px 14px;text-align:center;font:14px/1.5 "Trebuchet MS",Verdana,sans-serif}
@@ -1185,7 +1190,12 @@ body.timeopen #prompt{display:none!important}
 <p class="crName">Security Guard – Rigged 3D Model</p>
 <p>Modelo 3D de <b>Q.SARDOR</b>, redimensionado e posicionado para este jogo.</p>
 <p>"Security Guard – Rigged 3D Model" (<a href="https://skfb.ly/pvACL" target="_blank" rel="noopener noreferrer">https://skfb.ly/pvACL</a>) by Q.SARDOR is licensed under Creative Commons Attribution (<a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">http://creativecommons.org/licenses/by/4.0/</a>).</p>
-<p><a href="https://sketchfab.com/3d-models/security-guard-rigged-3d-model-1e3307732bbf4453b30f021bfec5bcaf" target="_blank" rel="noopener noreferrer">Página do modelo no Sketchfab</a></p></div></section>
+<p><a href="https://sketchfab.com/3d-models/security-guard-rigged-3d-model-1e3307732bbf4453b30f021bfec5bcaf" target="_blank" rel="noopener noreferrer">Página do modelo no Sketchfab</a></p>
+<p class="crRole">Civil resgatado</p>
+<p class="crName">Man</p>
+<p>Modelo 3D de <b>Mcyborg</b>, animado, redimensionado e posicionado para este jogo.</p>
+<p>"Man" (<a href="https://skfb.ly/oyDH8" target="_blank" rel="noopener noreferrer">https://skfb.ly/oyDH8</a>) by Mcyborg is licensed under Creative Commons Attribution (<a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">http://creativecommons.org/licenses/by/4.0/</a>).</p>
+<p><a href="https://sketchfab.com/3d-models/man-d91475da67924946b3b454daa17639a3" target="_blank" rel="noopener noreferrer">Página do modelo no Sketchfab</a></p></div></section>
 <nav id="osTask"><button id="pcClose">⏻ <span class="lbl">Sair do PC</span></button><div id="osTabs"></div><span class="lbl">PinheiroOS</span><span id="osClock"></span></nav>
 <div id="osBoot">🌲 PinheiroOS<br><small>Serviço Florestal de Willow Creek</small></div>
 </div></div>
@@ -2647,8 +2657,8 @@ function gpsT12(g, w2, cx, cy, R0) {
   g.save(); g.translate(q[0], q[1]); g.fillStyle = '#37c8ff'; g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(0, -7); g.lineTo(6, 0); g.lineTo(0, 7); g.lineTo(-6, 0); g.closePath(); g.fill(); g.stroke();
   g.fillStyle = '#fff'; g.font = 'bold 9px system-ui'; g.textAlign = 'center'; g.fillText('T12', 0, edge ? -10 : 17); g.restore()
 }
-const ASSET_DIR = 'modelos/', GLB = { guard: ['guard1.glb'], man: ['ManFall.glb', 'ManFall.fbx'] };
-const FILES = {}, WAIT = {}, roleOf = n => { n = n.toLowerCase(); return /tow|torr/.test(n) ? 'tower' : /guard/.test(n) ? 'guard' : /manfall/.test(n) ? 'man' : null }; let pickEl = null;
+const ASSET_DIR = 'modelos/', GLB = { guard: ['guard1.glb'], man: ['ManFall.glb', 'ManFall.fbx'], run: ['ManRun.glb', 'ManRun.fbx'] };
+const FILES = {}, WAIT = {}, roleOf = n => { n = n.toLowerCase(); return /tow|torr/.test(n) ? 'tower' : /guard/.test(n) ? 'guard' : /manfall/.test(n) ? 'man' : /manrun/.test(n) ? 'run' : null }; let pickEl = null;
 function ui(msg, pick) {
   if (!pickEl) { pickEl = document.createElement('div'); pickEl.style.cssText = 'position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:60;background:#000d;color:#eee;border:1px solid #567;border-radius:10px;padding:8px 12px;font:12px system-ui;max-width:92vw;text-align:center'; document.body.appendChild(pickEl) }
   pickEl.innerHTML = msg + (pick ? '<br><input type="file" id="glbPick" accept=".glb,.fbx" multiple style="margin-top:6px">' : ''); pickEl.style.display = msg ? 'block' : 'none';
@@ -3019,6 +3029,62 @@ async function setupMan() {
   MAN.y0 = y0; MAN.y1 = y1; manPose(0);
   MAN.state = 'wait'; MAN.ok = true;
 }
+// comprimento total dos ossos: serve para deixar o modelo correndo do mesmo tamanho do caído, em qualquer pose
+function boneLen(bones) {
+  let s = 0; const a = new T.Vector3(), b = new T.Vector3();
+  for (const o of bones) if (o.parent && o.parent.isBone) s += o.getWorldPosition(a).distanceTo(o.parent.getWorldPosition(b));
+  return s
+}
+const RUN = { ok: false, path: [[HX - 9, 43], [HX - 11, 3], [HX + 70, 1]], i: 0, speed: 4.6, off: 0, yaw: 0 };
+async function setupRun() {
+  const buf = await getBuf('run'), isFbx = /\.fbx$/i.test(buf.fileName || '');
+  let root, clips;
+  if (isFbx) { root = new T.FBXLoader().parse(buf, ASSET_DIR); clips = root.animations }
+  else { const g = await new Promise((ok, no) => gltfL.parse(buf, '', ok, no)); root = g.scene; clips = g.animations }
+  if (!clips || !clips.length) throw new Error('o arquivo não tem animação');
+  pbr(root, { rough: .85 });
+  root.traverse(o => { if (o.isSkinnedMesh) for (const m of [].concat(o.material)) { m.skinning = true; m.needsUpdate = true } });
+  const clip = clips.reduce((a, b) => b.duration > a.duration ? b : a).clone();
+  const holder = new T.Group(); holder.add(root); scene.add(holder);
+  const bones = []; root.traverse(o => { if (o.isBone) bones.push(o) });
+  const hips = bones.find(b => /hips|pelvis/i.test(b.name)) || bones[0];
+  const mixer = new T.AnimationMixer(root);
+  // tira o deslocamento embutido na animação (quem move o personagem é o jogo) e descobre para onde é a "frente"
+  const tr = hips && clip.tracks.find(k => k.name === hips.name + '.position');
+  if (tr) {
+    const v = tr.values, n = tr.times.length, t0 = tr.times[0], len = tr.times[n - 1] - t0 || 1;
+    const d = [0, 1, 2].map(c => v[(n - 1) * 3 + c] - v[c]);
+    holder.updateMatrixWorld(true);
+    const w = new T.Vector3(...d).applyMatrix3(new T.Matrix3().setFromMatrix4(hips.parent.matrixWorld));
+    const size = new T.Box3().setFromObject(root).getSize(new T.Vector3()).y || 1;
+    if (Math.hypot(w.x, w.z) > size * .25) RUN.yaw = -Math.atan2(w.x, w.z);
+    for (let j = 0; j < n; j++) for (let c = 0; c < 3; c++) v[j * 3 + c] -= d[c] * (tr.times[j] - t0) / len;
+  }
+  const action = mixer.clipAction(clip); action.play(); mixer.update(0); holder.updateMatrixWorld(true);
+  root.scale.multiplyScalar(boneLen(MAN.bones) / Math.max(.001, boneLen(bones)) || 1);
+  // apoia o ponto mais baixo de um ciclo inteiro no chão
+  let lo = 1e9;
+  for (let j = 0; j < 12; j++) {
+    action.time = clip.duration * j / 12; mixer.update(0); holder.updateMatrixWorld(true);
+    for (const b of bones) lo = Math.min(lo, b.getWorldPosition(_mv).y)
+  }
+  if (lo < 1e8) root.position.y += .05 - lo;
+  holder.visible = false;
+  Object.assign(RUN, { holder, mixer, action, ok: true });
+}
+function runStart() {
+  MAN.hips ? MAN.hips.getWorldPosition(_mv) : _mv.copy(MAN.holder.position);
+  RUN.holder.position.set(_mv.x, H(_mv.x, _mv.z), _mv.z); RUN.i = 0; RUN.action.time = 0;
+  MAN.holder.visible = false; RUN.holder.visible = true; MAN.state = 'run';
+}
+function runUpd(dt) {
+  const p = RUN.holder.position, w = RUN.path[RUN.i], dx = w[0] - p.x, dz = w[1] - p.z, d = Math.hypot(dx, dz), step = RUN.speed * dt;
+  if (d <= step) RUN.i++;
+  if (d > .001) { p.x += dx / d * Math.min(step, d); p.z += dz / d * Math.min(step, d); RUN.holder.rotation.y = Math.atan2(dx, dz) + RUN.yaw }
+  p.y = H(p.x, p.z); RUN.mixer.update(dt);
+  if (RUN.i >= RUN.path.length || Math.hypot(p.x - S.pos.x, p.z - S.pos.z) > 60) { RUN.holder.visible = false; MAN.state = 'gone' }
+}
+function manReset() { manPose(0); MAN.holder.visible = true; MAN.state = 'wait'; MAN.wait = 0 }
 function manDist() {
   if (!MAN.ok) return 1e9;
   if (MAN.hips) MAN.hips.getWorldPosition(_mv); else _mv.copy(MAN.holder.position);
@@ -3034,8 +3100,10 @@ function manUpd(dt) {
   const d = manDist();
   if (MAN.state == 'wait') { if (d < 25 && (MAN.wait += dt) > 1.2) { MAN.state = 'fall'; toast('⚠ Um homem caiu na frente da casa!', 3000) } }
   else if (MAN.state == 'fall') { manPose(MAN.t + dt); if (MAN.t >= MAN.dur) MAN.state = 'down' }
-  else if (MAN.state == 'rise') { manPose(MAN.t - dt); if (MAN.t <= 0) { MAN.state = 'up'; toast('🙂 “Obrigado, guarda!”', 3000) } }
-  else if (MAN.state == 'up' && d > 30) { MAN.state = 'wait'; MAN.wait = 0 } // para testar de novo: afaste-se e volte
+  else if (MAN.state == 'rise') { manPose(MAN.t - dt); if (MAN.t <= 0) { MAN.state = 'up'; MAN.wait = 0; toast('🙂 “Obrigado, guarda! Você me salvou!”', 3500) } }
+  else if (MAN.state == 'up') { if (RUN.ok && (MAN.wait += dt) > .7) runStart(); else if (!RUN.ok && d > 30) manReset() }
+  else if (MAN.state == 'run') runUpd(dt);
+  else if (MAN.state == 'gone' && d > 30) manReset(); // para testar de novo: afaste-se e volte
 }
 
 (async () => {
@@ -3050,6 +3118,8 @@ function manUpd(dt) {
   }
   try { await setupMan(); if (pickEl && pickEl.querySelector('#glbPick')) ui('') }
   catch (e) { console.error('ManFall:', e); ui('Falha ao carregar o ManFall: ' + (e && e.message || e)) }
+  if (MAN.ok) try { await setupRun(); if (pickEl && pickEl.querySelector('#glbPick')) ui('') }
+  catch (e) { console.error('ManRun:', e); ui('Falha ao carregar o ManRun: ' + (e && e.message || e)) }
 })();
 // pós-processamento: bloom suave; render em sRGB p/ manter ACES/gamma atuais
 var comp = null, bloomP = null, gradeU = null;
